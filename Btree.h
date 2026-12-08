@@ -1,7 +1,6 @@
 #pragma once
 #include <iostream>
 #include <vector>
-#include <stdexcept>
 
 class BTree {
 private:
@@ -145,7 +144,8 @@ private:
 
 public:
     BTree(int degree = 2) : root(nullptr), t(degree) {
-        if (t < 2 || t > 5) throw std::invalid_argument("t must be 2..5");
+        if (t < 2) t = 2;
+        if (t > 5) t = 5;
     }
     ~BTree() { clear(root); }
     BTree(const BTree&) = delete;

@@ -27,10 +27,6 @@ public:
         root = remove(root, value);
     }
 
-    void preorder() {
-        preorder(root);
-    }
-
 private:
     Node* root; 
     int height(Node* node) {
@@ -169,13 +165,6 @@ private:
         }
 
         return node;
-    }
-
-    void preorder(Node* node) {
-        if (node) {
-            preorder(node->left);
-            preorder(node->right);
-        }
     }
 
     void clear(Node* node) {
