@@ -2,13 +2,46 @@
 #include <iostream>
 #include <vector>
 
+class Node {
+public:
+    std::vector<int> keys;
+    std::vector<Node*> children;
+};
+
 class BTree {
+public:
+    BTree(int degree = 2) : root(nullptr), t(degree) {
+        if (t < 2) t = 2;
+        if (t > 5) t = 5;
+    }
+    ~BTree() { clear(root); }
+    BTree(const BTree&) = delete;
+    BTree& operator=(const BTree&) = delete;
+
+    bool search(int value) { return find(root, value); }
+
+    void insert(int value) {
+        if (search(value)) return;
+        if (!root) root = new Node();
+        if ((int)root->keys.size() == 2 * t - 1) {
+            Node* node = new Node();
+            node->children.push_back(root);
+            split(node, 0);
+            root = node;
+        }
+        insert(root, value);
+    }
+
+    void remove(int value) {
+        if (!search(value)) return;
+        remove(root, value);
+        if (root->keys.empty()) {
+            Node* temp = root;
+            root = root->children.empty() ? nullptr : root->children[0];
+            delete temp;
+        }
+    }
 private:
-    class Node {
-    public:
-        std::vector<int> keys;
-        std::vector<Node*> children;
-    };
 
     Node* root;
     int t;
@@ -126,15 +159,6 @@ private:
         remove(node->children[i], value);
     }
 
-    void preorder(Node* node) {
-        if (node) {
-            std::cout << "[ ";
-            for (int value : node->keys) std::cout << value << " ";
-            std::cout << "] ";
-            for (Node* child : node->children) preorder(child);
-        }
-    }
-
     void clear(Node* node) {
         if (node) {
             for (Node* child : node->children) clear(child);
@@ -142,41 +166,4 @@ private:
         }
     }
 
-public:
-    BTree(int degree = 2) : root(nullptr), t(degree) {
-        if (t < 2) t = 2;
-        if (t > 5) t = 5;
-    }
-    ~BTree() { clear(root); }
-    BTree(const BTree&) = delete;
-    BTree& operator=(const BTree&) = delete;
-
-    bool search(int value) { return find(root, value); }
-
-    void insert(int value) {
-        if (search(value)) return;
-        if (!root) root = new Node();
-        if ((int)root->keys.size() == 2 * t - 1) {
-            Node* node = new Node();
-            node->children.push_back(root);
-            split(node, 0);
-            root = node;
-        }
-        insert(root, value);
-    }
-
-    void remove(int value) {
-        if (!search(value)) return;
-        remove(root, value);
-        if (root->keys.empty()) {
-            Node* temp = root;
-            root = root->children.empty() ? nullptr : root->children[0];
-            delete temp;
-        }
-    }
-
-    void preorder() {
-        preorder(root);
-        std::cout << std::endl;
-    }
 };

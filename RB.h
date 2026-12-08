@@ -1,17 +1,61 @@
 #pragma once
 #include <iostream>
-
-class RB {
-private:
-    class Node {
+class Node {
     public:
         int value;
         bool red;
-        Node* left;
-        Node* right;
-        Node* parent;
+        Node* left, *right, *parent;
         Node(int val) : value(val), red(true), left(nullptr), right(nullptr), parent(nullptr) {}
-    };
+};
+class RB {
+
+public:
+    RB() {
+        nil = new Node(0);
+        nil->red = false;
+        nil->left = nil->right = nil->parent = nil;
+        root = nil;
+    }
+    ~RB() { clear(root); delete nil; }
+    RB(const RB&) = delete;
+    RB& operator=(const RB&) = delete;
+
+    bool search(int value) { return find(root, value) != nil; }
+
+    void insert(int value) {
+        Node* parent = nil;
+        Node* current = root;
+        while (current != nil) {
+            parent = current;
+            if (value == current->value) return;
+            current = value < current->value ? current->left : current->right;
+        }
+        Node* node = new Node(value);
+        node->left = node->right = nil;
+        node->parent = parent;
+        if (parent == nil) root = node;
+        else if (value < parent->value) parent->left = node;
+        else parent->right = node;
+        fixInsert(node);
+    }
+
+    void remove(int value) {
+        Node* node = find(root, value);
+        if (node == nil) return;
+        Node* target = node;
+        if (node->left != nil && node->right != nil) {
+            target = node->right;
+            while (target->left != nil) target = target->left;
+            node->value = target->value;
+        }
+        bool wasRed = target->red;
+        Node* child = target->left != nil ? target->left : target->right;
+        replace(target, child);
+        delete target;
+        if (!wasRed) fixRemove(child);
+        nil->parent = nil;
+    }
+private:
 
     Node* root;
     Node* nil;
@@ -148,14 +192,6 @@ private:
         return value < node->value ? find(node->left, value) : find(node->right, value);
     }
 
-    void preorder(Node* node) {
-        if (node != nil) {
-            std::cout << node->value << " ";
-            preorder(node->left);
-            preorder(node->right);
-        }
-    }
-
     void clear(Node* node) {
         if (node != nil) {
             clear(node->left);
@@ -164,55 +200,4 @@ private:
         }
     }
 
-public:
-    RB() {
-        nil = new Node(0);
-        nil->red = false;
-        nil->left = nil->right = nil->parent = nil;
-        root = nil;
-    }
-    ~RB() { clear(root); delete nil; }
-    RB(const RB&) = delete;
-    RB& operator=(const RB&) = delete;
-
-    bool search(int value) { return find(root, value) != nil; }
-
-    void insert(int value) {
-        Node* parent = nil;
-        Node* current = root;
-        while (current != nil) {
-            parent = current;
-            if (value == current->value) return;
-            current = value < current->value ? current->left : current->right;
-        }
-        Node* node = new Node(value);
-        node->left = node->right = nil;
-        node->parent = parent;
-        if (parent == nil) root = node;
-        else if (value < parent->value) parent->left = node;
-        else parent->right = node;
-        fixInsert(node);
-    }
-
-    void remove(int value) {
-        Node* node = find(root, value);
-        if (node == nil) return;
-        Node* target = node;
-        if (node->left != nil && node->right != nil) {
-            target = node->right;
-            while (target->left != nil) target = target->left;
-            node->value = target->value;
-        }
-        bool wasRed = target->red;
-        Node* child = target->left != nil ? target->left : target->right;
-        replace(target, child);
-        delete target;
-        if (!wasRed) fixRemove(child);
-        nil->parent = nil;
-    }
-
-    void preorder() {
-        preorder(root);
-        std::cout << std::endl;
-    }
 };

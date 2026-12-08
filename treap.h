@@ -41,12 +41,7 @@ public:
     bool search(int key) {
         return find(root, key);
     }
-
-    void preorder() {
-        preorder(root);
-        std::cout << std::endl;
-    }
-
+    
 private:
     Node* root;
     std::mt19937 gen;
@@ -83,14 +78,6 @@ private:
         if (!node) return false;
         if (node->key == key) return true;
         return key < node->key ? find(node->left, key) : find(node->right, key);
-    }
-
-    void preorder(Node* node) {
-        if (node) {
-            std::cout << node->key << " ";
-            preorder(node->left);
-            preorder(node->right);
-        }
     }
 
     void clear(Node* node) {
